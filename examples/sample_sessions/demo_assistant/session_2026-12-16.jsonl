@@ -1,0 +1,1 @@
+{"timestamp": 1797425400000, "sessionId": "demo-session-a1", "message": {"model": "demo-model-lg", "usage": {"input_tokens": 2000, "output_tokens": 300, "cache_read_input_tokens": 1900}}}

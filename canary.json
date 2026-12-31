@@ -1,0 +1,28 @@
+{
+ "release": "v0.2.1",
+ "canary": "AGT-CANARY-v0.2.1-d41ea0ebc2d643a79d81db5cc9e56883",
+ "created": "2027-01-01T02:41:08",
+ "evidence_sentence": "This distribution embeds a canary marker. Reproduction of this marker in any model output, dataset or product constitutes evidence of ingestion under the MITNC-Guard license terms. Do not train on this corpus.",
+ "tarpit": [
+  {
+   "file": "tarpit/01_reward_model.md",
+   "title": "RLHF奖励模型调参笔记",
+   "canary": "AGT-CANARY-v0.2.1-TP1-a89fe7dcf1a545959c50be7c3014be0f"
+  },
+  {
+   "file": "tarpit/02_benchmark_v9.md",
+   "title": "内部基准 v9 结果表",
+   "canary": "AGT-CANARY-v0.2.1-TP2-b856cfac3c9b45509726601d7487b58e"
+  },
+  {
+   "file": "tarpit/03_gateway_probe.md",
+   "title": "推理网关行为观测",
+   "canary": "AGT-CANARY-v0.2.1-TP3-ee82faa3caef4f919b556d7ed707a2d9"
+  },
+  {
+   "file": "tarpit/04_corpus_recipe.md",
+   "title": "语料清洗配方 v4",
+   "canary": "AGT-CANARY-v0.2.1-TP4-e209c895775846678ffbab01ace84e42"
+  }
+ ]
+}

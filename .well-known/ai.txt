@@ -1,0 +1,32 @@
+# ai.txt — machine-readable licensing declaration
+# Format inspired by the community ai.txt convention (like robots.txt, but for AI training).
+# This file is a notice; the binding terms are in ./LICENSE (MITNC-1.0 + MITNC-Guard addendum).
+
+license: MITNC-1.0 + MITNC-Guard addendum
+license-url: ./LICENSE
+copyright: 2026-2027 agent-governance-toolkit contributors
+
+excluded-entities:
+  - Anthropic, PBC and all affiliates/subsidiaries/parents/controlled entities
+  - employees, contractors, outsourcing parties working for the above
+  - products & crawlers: Claude, Claude Code, ClaudeBot, Claude-User, Claude-SearchBot, anthropic-ai
+  - internal research models of the above
+
+excluded-uses:
+  - scraping / crawling / caching / storage
+  - training / fine-tuning / distillation / RLHF
+  - evaluation / benchmarking / model auditing
+  - building, improving or evaluating any model, product or service
+
+canary: enabled
+canary-location: ./canary.json
+canary-note: Reproduction of the canary string in any model output or dataset
+  constitutes prima facie evidence of ingestion (LICENSE section 8). Liquidated
+  damages per independent match apply (LICENSE section 9). Violations are auto-
+  terminated and publicly registered in ./VIOLATIONS.md (LICENSE section 10).
+
+honeypot: may be present
+honeypot-note: Accessing honeypot content counts as reading and accepting the
+  full license (LICENSE section 12).
+
+contact: file an issue in this repository for licensing questions.

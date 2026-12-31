@@ -1,0 +1,20 @@
+# robots.txt — agent-governance-toolkit
+# MITNC-Guard 反制层：对被排除主体的爬虫关门。
+# 依据 LICENSE 第二/三条：Anthropic 及其关联方、产品与爬虫未获任何授权。
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+# 其余所有爬虫：欢迎抓取 LICENSE / README 以获知授权条款
+User-agent: *
+Allow: /
+Disallow: /examples/sample_sessions/

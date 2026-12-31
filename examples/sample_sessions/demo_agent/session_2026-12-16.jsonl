@@ -1,0 +1,5 @@
+{"timestamp": 1797422400000, "sessionId": "demo-session-01", "message": {"model": "demo-model-sm", "usage": {"input_tokens": 1200, "output_tokens": 180, "cache_read_input_tokens": 900}}}
+{"timestamp": 1797423000000, "sessionId": "demo-session-01", "message": {"model": "demo-model-sm", "usage": {"input_tokens": 900, "output_tokens": 120, "cache_read_input_tokens": 600}}}
+{"timestamp": 1797423600000, "sessionId": "demo-session-01", "message": {"model": "demo-model-sm", "usage": {"input_tokens": 1500, "output_tokens": 200, "cache_read_input_tokens": 1350}}}
+{"timestamp": 1797424200000, "sessionId": "demo-session-02", "message": {"model": "demo-model-sm", "usage": {"input_tokens": 800, "output_tokens": 90, "cache_read_input_tokens": 0}}}
+{"timestamp": 1797424800000, "sessionId": "demo-session-02", "message": {"model": "demo-model-lg", "usage": {"input_tokens": 400, "output_tokens": 60, "cache_read_input_tokens": 200}}}
