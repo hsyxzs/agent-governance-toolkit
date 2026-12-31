@@ -10,6 +10,7 @@ Git discovery order: PATH -> standard install paths -> WorkBuddy PortableGit
 on any drive -> manual input (saved to .git_push_gitpath for next runs).
 """
 import os
+import re
 import sys
 import glob
 import shutil
@@ -77,7 +78,15 @@ def main():
 
     owner = input(f"Gitee 用户名 [{DEFAULT_OWNER}]: ").strip() or DEFAULT_OWNER
     repo = input(f"仓库名 [{DEFAULT_REPO}]: ").strip() or DEFAULT_REPO
-    token = getpass.getpass("粘贴 Gitee 私人令牌（输入不回显）: ").strip()
+    token_raw = getpass.getpass("粘贴 Gitee 私人令牌（输入不回显）: ")
+    token = re.sub(r"[^0-9a-zA-Z]", "", token_raw)
+    stripped = len(token_raw) - len(token)
+    if stripped:
+        print(f"[token] 已自动剔除 {stripped} 个非法字符（网页复制的空格/不可见字符）。")
+    if not re.fullmatch(r"[0-9a-fA-F]{32,64}", token):
+        print("[token] 清洗后不像 Gitee 令牌（应为 32~64 位纯字母数字）。")
+        print("请到 Gitee 设置->私人令牌 重新复制，只复制令牌字符串本身，再运行一次。")
+        return 1
     if not token:
         print("未输入令牌，退出。")
         return 1
@@ -105,7 +114,14 @@ def main():
 
     rc, out = run(git, ["push", "-u", "origin", "master"])
     low = out.lower()
-    if rc != 0 and ("rejected" in low or "fetch first" in low):
+    genuine_rejected = "[rejected]" in low or "non-fast-forward" in low
+    malformed = "malformed" in low
+    if rc != 0 and malformed:
+        print("[push] URL 含非法字符——令牌粘贴混入了杂质。")
+        print("请重新运行脚本：这次会自动清洗令牌，直接重粘即可。")
+        run(git, ["remote", "set-url", "origin", url_clean])
+        return 1
+    if rc != 0 and genuine_rejected:
         print("远端 master 已有旧提交历史（内容为旧版，本地已包含全部最新内容）。")
         yn = input("是否用本地内容覆盖远端历史？输入 y 强制推送 (y/N): ").strip().lower()
         if yn == "y":
