@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-python push_to_gitee.py
+"C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12\python.exe" push_to_gitee.py
 pause
