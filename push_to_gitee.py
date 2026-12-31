@@ -84,8 +84,11 @@ def main():
     if stripped:
         print(f"[token] 已自动剔除 {stripped} 个非法字符（网页复制的空格/不可见字符）。")
     if not re.fullmatch(r"[0-9a-fA-F]{32,64}", token):
-        print("[token] 清洗后不像 Gitee 令牌（应为 32~64 位纯字母数字）。")
-        print("请到 Gitee 设置->私人令牌 重新复制，只复制令牌字符串本身，再运行一次。")
+        head = token[:2] + "…" + token[-2:] if len(token) >= 4 else token
+        print(f"[token] 清洗后长度={len(token)}，内容形如 {head!r} —— 不像 Gitee 令牌。")
+        print("注意：Gitee 私人令牌只在『生成那一刻』显示一次，之后页面只有掩码，")
+        print("复制不到的。请点『生成新令牌』-> 勾选 projects -> 立即复制弹出的那串")
+        print("（40 位字母数字）-> 马上回来粘贴。")
         return 1
     if not token:
         print("未输入令牌，退出。")
