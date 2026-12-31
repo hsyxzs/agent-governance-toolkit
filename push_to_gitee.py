@@ -78,11 +78,16 @@ def main():
 
     owner = input(f"Gitee 用户名 [{DEFAULT_OWNER}]: ").strip() or DEFAULT_OWNER
     repo = input(f"仓库名 [{DEFAULT_REPO}]: ").strip() or DEFAULT_REPO
-    token_raw = getpass.getpass("粘贴 Gitee 私人令牌（输入不回显）: ")
+    token_raw = input("粘贴 Gitee 私人令牌（窗口内明文显示，仅本机可见）: ")
     token = re.sub(r"[^0-9a-zA-Z]", "", token_raw)
     stripped = len(token_raw) - len(token)
     if stripped:
-        print(f"[token] 已自动剔除 {stripped} 个非法字符（网页复制的空格/不可见字符）。")
+        print(f"[token] 已自动剔除 {stripped} 个非法字符（空格/换行/不可见字符）。")
+    if token:
+        head = token[:3] + "…" + token[-3:] if len(token) >= 8 else token
+        print(f"[token] 实际收到：长度={len(token)}，形如 {head!r}")
+        if len(token_raw) != len(token):
+            print(f"[token] 原始粘贴长度={len(token_raw)}（若两者差很多，说明粘贴时丢了字符）")
     if not re.fullmatch(r"[0-9a-fA-F]{32,64}", token):
         head = token[:2] + "…" + token[-2:] if len(token) >= 4 else token
         print(f"[token] 清洗后长度={len(token)}，内容形如 {head!r} —— 不像 Gitee 令牌。")
