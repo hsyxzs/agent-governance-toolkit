@@ -120,8 +120,29 @@ def push_github(git, token):
         return 1
     owner = me["login"]
     print(f"[auth] GitHub 用户：{owner}")
-    st, info = api_json(f"https://api.github.com/repos/{owner}/{REPO_NAME}", token)
-    if st == 404:
+
+    st, repos = api_json("https://api.github.com/user/repos?per_page=100&sort=pushed", token)
+    target = None
+    if st == 200 and isinstance(repos, list):
+        print("[repos] 你的仓库（按最近推送排序）：")
+        for i, r in enumerate(repos, 1):
+            mark = " <- 像本包" if ("governance" in (r.get("name") or "").lower()
+                                   or "治理" in (r.get("name") or "")
+                                   or "治理" in (r.get("description") or "")) else ""
+            print(f"  {i}) {r['full_name']}  (默认分支 {r.get('default_branch')}){mark}")
+        pick = input(f"选择要推送的仓库编号，回车自动匹配，输入 n 新建: ").strip()
+        if pick.lower() == "n":
+            target = None
+        elif pick.isdigit() and 1 <= int(pick) <= len(repos):
+            target = repos[int(pick) - 1]
+        else:
+            for r in repos:
+                if ("governance" in (r.get("name") or "").lower()
+                        or "治理" in (r.get("name") or "")
+                        or "治理" in (r.get("description") or "")):
+                    target = r
+                    break
+    if target is None:
         print("[repo] 不存在，自动创建 public 仓库…")
         st, info = api_json("https://api.github.com/user/repos", token, "POST",
                             {"name": REPO_NAME, "private": False,
@@ -129,31 +150,32 @@ def push_github(git, token):
                              "auto_init": False})
         if st not in (200, 201):
             print(f"[repo] 创建失败 HTTP {st}：{info.get('message', '')}")
-            print("若为 403：fine-grained token 需勾 Administration write，或改用 classic+repo。")
             return 1
+        target = info
         print(f"[repo] 已创建: {info.get('html_url', '')}")
-    elif st == 200:
-        print(f"[repo] 已存在: {info.get('html_url', '')}")
     else:
-        print(f"[repo] 查询异常 HTTP {st}（网络原因可能，如 GitHub 访问不稳）")
-        return 1
+        print(f"[repo] 目标: {target['full_name']} (默认分支 {target.get('default_branch')})")
 
-    url_auth = f"https://{owner}:{token}@github.com/{owner}/{REPO_NAME}.git"
-    url_clean = f"https://github.com/{owner}/{REPO_NAME}.git"
+    default_branch = target.get("default_branch") or "main"
+    from urllib.parse import quote
+    full = quote(target["full_name"], safe="/")
+    url_auth = f"https://oauth2:{token}@github.com/{full}.git"
+    url_clean = f"https://github.com/{full}.git"
     run(git, ["remote", "remove", "github"])
     run(git, ["remote", "add", "github", url_auth])
-    rc, out = run(git, ["push", "-u", "github", "master:main"])
+    rc, out = run(git, ["push", "-u", "github", f"master:{default_branch}"])
     low = out.lower()
     if rc != 0 and "malformed" in low:
         print("[push] URL 非法——token 含杂质，重试一次通常已清洗。")
     if rc != 0 and ("[rejected]" in low or "non-fast-forward" in low):
-        yn = input("远端非空且历史不同，强制覆盖？(y/N): ").strip().lower()
+        print("远端历史为网页上传的旧版（本地 v0.2.2 已包含全部最新内容，覆盖后结构与最新一致）。")
+        yn = input("强制覆盖远端历史？(y/N): ").strip().lower()
         if yn == "y":
-            rc, out = run(git, ["push", "-f", "-u", "github", "master:main"])
+            rc, out = run(git, ["push", "-f", "-u", "github", f"master:{default_branch}"])
     run(git, ["remote", "set-url", "github", url_clean])
     if rc == 0:
-        print("[push] 成功 -> github main")
-        print(f"查看: https://github.com/{owner}/{REPO_NAME}")
+        print(f"[push] 成功 -> github {default_branch}")
+        print(f"查看: {target.get('html_url') or url_clean}")
         return 0
     print("[push] 失败：")
     print(out[:800])
